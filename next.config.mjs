@@ -4,4 +4,5 @@ export default {
   basePath: '/aksara-jawa-converter',
   assetPrefix: '/aksara-jawa-converter',
   images: { unoptimized: true },
+  trailingSlash: true,
 };
