@@ -22,3 +22,6 @@ label{font-size:.9rem;font-weight:600}
 h2{margin-top:0}details{border-top:1px solid #eee0c4;padding:12px 0}summary{font-weight:700;cursor:pointer}
 footer{text-align:center;color:#8a7a5c;padding:24px;font-size:.9rem}
 .ex{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid #f0e6d2;flex-wrap:wrap}
+.lang-switch{display:flex;gap:6px;justify-content:flex-end;max-width:920px;margin:0 auto 14px}
+.lang-switch button{background:transparent;color:#f5e9d5;border-color:rgba(245,233,213,.45);padding:6px 14px}
+.lang-switch button.active{background:#f5e9d5;color:#3d2b1f;border-color:#f5e9d5}
