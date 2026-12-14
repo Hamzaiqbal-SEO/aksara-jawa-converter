@@ -25,3 +25,15 @@ footer{text-align:center;color:#8a7a5c;padding:24px;font-size:.9rem}
 .lang-switch{display:flex;gap:6px;justify-content:flex-end;max-width:920px;margin:0 auto 14px}
 .lang-switch button{background:transparent;color:#f5e9d5;border-color:rgba(245,233,213,.45);padding:6px 14px}
 .lang-switch button.active{background:#f5e9d5;color:#3d2b1f;border-color:#f5e9d5}
+.sunda{font-family:'Noto Sans Sundanese',serif}.bali{font-family:'Noto Sans Balinese',serif}
+.scriptline{font-family:'Noto Sans Javanese','Noto Sans Sundanese','Noto Sans Balinese',serif;font-size:1.5rem;margin-top:10px}
+.sitenav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:920px;margin:18px auto 0}
+.sitenav a{color:#f5e9d5;text-decoration:none;border:1px solid rgba(245,233,213,.45);border-radius:999px;padding:6px 12px;font-size:.85rem;font-weight:600}
+.sitenav a:hover{background:rgba(245,233,213,.15)}
+.textin{width:100%;font:inherit;font-size:1.1rem;padding:12px;border:1px solid #d8c9a8;border-radius:12px;margin-top:6px;background:#fff}
+.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #eee0c4;padding:10px;text-align:left}th{background:#fff8ec}
+.calliprev{margin-top:16px;padding:44px 20px;text-align:center;font-size:clamp(2.2rem,8vw,4rem);line-height:1.7;border-radius:16px;word-break:break-word}
+.photoprev{max-width:100%;border-radius:12px;margin-top:14px;border:1px solid #e7dcc8}
+.note{background:#fff8ec;border:1px solid #e7dcc8;border-radius:12px;padding:12px;font-size:.92rem}
+button:disabled{opacity:.5;cursor:not-allowed}

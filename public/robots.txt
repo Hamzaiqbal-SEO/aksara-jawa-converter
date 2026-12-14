@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://hamzaiqbal-seo.github.io/aksara-jawa-converter/sitemap.xml

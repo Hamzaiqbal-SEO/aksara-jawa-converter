@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { latinToJavanese, javaneseToLatin, HANACARAKA } from '../lib/transliterate.mjs';
+import Link from 'next/link';
+import { NAV } from './ui';
 
 const SIGNS = [['ꦶ','i'],['ꦸ','u'],['ꦺ','e'],['ꦺꦴ','o'],['ꦼ','ê'],['ꦁ','-ng'],['ꦂ','-r'],['ꦃ','-h'],
  ['꧀','pangkon'],['ꦿ','-r-'],['ꦾ','-y-'],['ꦽ','-re'],['ꦄ','a'],['ꦆ','i'],['ꦈ','u'],['ꦌ','e'],['ꦎ','o'],
@@ -138,6 +140,7 @@ export default function Page() {
       <h1>{t.title}</h1>
       <p>{t.subtitle}</p>
       <p className="jawa" style={{fontSize:'1.5rem',marginTop:10}}>ꦲꦤꦕꦫꦏ ꦢꦠꦱꦮꦭ</p>
+      <nav className="sitenav" aria-label="Tools">{NAV.map(([href,id,en])=><Link key={href} href={href}>{lang==='en'?en:id}</Link>)}</nav>
     </header>
     <main>
       <section className="card" aria-label={t.converterLabel}>
