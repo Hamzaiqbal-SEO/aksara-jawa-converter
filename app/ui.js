@@ -273,19 +273,73 @@ export function FotoTool(){
   const run=async()=>{
     if(!img||busy) return; setBusy(true); setStatus(t.loading);
     try{
-      if(!window.Tesseract){
+      if(!window.ort){
         await new Promise((res,rej)=>{ const s=document.createElement('script');
-          s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.src='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js';
           s.onload=res; s.onerror=rej; document.head.appendChild(s); });
       }
+      window.ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+      if(!window.__aksaraOcr){
+        window.__aksaraOcr=await window.ort.InferenceSession.create('/aksara-jawa-converter/models/aksara-ocr.onnx',{executionProviders:['wasm']});
+      }
+      const session=window.__aksaraOcr;
       setStatus(t.reading);
-      const worker=await window.Tesseract.createWorker('jav',1,{
-        langPath:'https://tessdata.projectnaptha.com/4.0.0',
-        logger:m=>{ if(m.status==='recognizing text') setStatus(t.reading+' '+Math.round(m.progress*100)+'%'); }
-      });
-      const {data}=await worker.recognize(img);
-      await worker.terminate();
-      const clean=(data.text||'').trim();
+      const image=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=img; });
+      const scale=Math.min(1,2000/image.naturalWidth);
+      const W=Math.round(image.naturalWidth*scale), H=Math.round(image.naturalHeight*scale);
+      const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+      const cx=cv.getContext('2d',{willReadFrequently:true});
+      cx.fillStyle='#fff'; cx.fillRect(0,0,W,H); cx.drawImage(image,0,0,W,H);
+      const px=cx.getImageData(0,0,W,H).data;
+      const dark=new Uint8Array(W*H);
+      for(let i=0;i<W*H;i++){ const o=i*4; dark[i]=(0.299*px[o]+0.587*px[o+1]+0.114*px[o+2]<160)?1:0; }
+      const rowSum=new Array(H).fill(0);
+      for(let y=0;y<H;y++){ let n=0; for(let x=0;x<W;x++) n+=dark[y*W+x]; rowSum[y]=n; }
+      let bands=[]; let inb=false; let start=0;
+      for(let y=0;y<H;y++){ if(rowSum[y]>2&&!inb){start=y;inb=true;} if(rowSum[y]<=2&&inb){bands.push([start,y]);inb=false;} }
+      if(inb) bands.push([start,H]);
+      bands=bands.filter(b=>b[1]-b[0]>6);
+      const merged=[];
+      for(const b of bands){
+        const prev=merged[merged.length-1];
+        if(prev && b[0]-prev[1] < Math.max(12,(prev[1]-prev[0])*0.15)) prev[1]=b[1];
+        else merged.push([b[0],b[1]]);
+      }
+      if(!merged.length) throw new Error('empty');
+      const charset=['']; for(let c=0xA980;c<=0xA9DF;c++) charset.push(String.fromCodePoint(c));
+      const lines=[];
+      for(const [y0,y1] of merged){
+        let x0=W,x1=0;
+        for(let y=y0;y<y1;y++) for(let x=0;x<W;x++) if(dark[y*W+x]){ if(x<x0)x0=x; if(x>x1)x1=x; }
+        if(x1<=x0) continue;
+        const padX=Math.round((y1-y0)*0.22), padY=Math.round((y1-y0)*0.08);
+        const sx=Math.max(0,x0-padX), sy=Math.max(0,y0-padY);
+        const sw=Math.min(W,x1+padX)-sx, sh=Math.min(H,y1+padY)-sy;
+        let lw=Math.round(sw*48/sh); lw=Math.min(1600,Math.max(32,Math.ceil(lw/4)*4));
+        const lc=document.createElement('canvas'); lc.width=lw; lc.height=48;
+        const lx=lc.getContext('2d',{willReadFrequently:true});
+        lx.fillStyle='#fff'; lx.fillRect(0,0,lw,48);
+        lx.drawImage(cv,sx,sy,sw,sh,0,0,lw,48);
+        const lp=lx.getImageData(0,0,lw,48).data;
+        const input=new Float32Array(3*48*lw);
+        for(let i=0;i<48*lw;i++){ const o=i*4;
+          input[i]=(lp[o]/255-0.5)/0.5;
+          input[48*lw+i]=(lp[o+1]/255-0.5)/0.5;
+          input[2*48*lw+i]=(lp[o+2]/255-0.5)/0.5;
+        }
+        const out=await session.run({image:new window.ort.Tensor('float32',input,[1,3,48,lw])});
+        const logits=out.logits; const T=logits.dims[1], C=logits.dims[2];
+        let text='', prev=-1;
+        for(let tI=0;tI<T;tI++){
+          let best=0,bv=-Infinity;
+          for(let c=0;c<C;c++){ const v=logits.data[tI*C+c]; if(v>bv){bv=v;best=c;} }
+          if(best!==0&&best!==prev) text+=charset[best]||'';
+          prev=best;
+        }
+        if(text.trim()) lines.push(text.trim());
+        setStatus(t.reading+' '+Math.round(lines.length/merged.length*100)+'%');
+      }
+      const clean=lines.join('\n').trim();
       if(!clean) throw new Error('empty');
       setText(clean); setStatus(t.done);
     }catch(e){ setStatus(t.fail); }
